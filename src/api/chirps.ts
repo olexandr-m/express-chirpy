@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { respondWithError, respondWithJSON } from "./json.js";
 
+const PROFANE_WORDS = ["kerfuffle", "sharbert", "fornax"];
+
 export function handlerValidateChirp(req: Request, res: Response): void {
   type Parameters = {
     body: string;
@@ -19,7 +21,16 @@ export function handlerValidateChirp(req: Request, res: Response): void {
     return;
   }
 
+  const cleanedBody = cleanProfanity(params.body);
+
   respondWithJSON(res, 200, {
-    valid: true,
+    cleanedBody,
   });
+}
+
+function cleanProfanity(text: string): string {
+  return text
+    .split(" ")
+    .map((word) => (PROFANE_WORDS.includes(word.toLowerCase()) ? "****" : word))
+    .join(" ");
 }
