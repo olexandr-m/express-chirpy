@@ -8,6 +8,7 @@ import { handlerReadiness } from "./api/readiness.js";
 import { handlerMetrics } from "./api/metrics.js";
 import { handlerReset } from "./api/reset.js";
 import { handlerValidateChirp } from "./api/chirps.js";
+import { handlerCreateUser } from "./api/users.js";
 import { middlewareLogResponse, middlewareMetricsInc, middlewareErrorHandling } from "./api/middleware.js";
 
 const migrationClient = postgres(config.db.url, { max: 1 });
@@ -24,6 +25,7 @@ app.get("/api/healthz", handlerReadiness);
 app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerReset);
 app.post("/api/validate_chirp", handlerValidateChirp);
+app.post("/api/users", handlerCreateUser);
 
 app.use(middlewareErrorHandling);
 
