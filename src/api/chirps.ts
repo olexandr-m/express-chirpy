@@ -3,7 +3,7 @@ import { respondWithError, respondWithJSON } from "./json.js";
 
 const PROFANE_WORDS = ["kerfuffle", "sharbert", "fornax"];
 
-export function handlerValidateChirp(req: Request, res: Response): void {
+export async function handlerValidateChirp(req: Request, res: Response): Promise<void> {
   type Parameters = {
     body: string;
   };
@@ -17,8 +17,7 @@ export function handlerValidateChirp(req: Request, res: Response): void {
 
   const maxChirpLength = 140;
   if (params.body.length > maxChirpLength) {
-    respondWithError(res, 400, "Chirp is too long");
-    return;
+    throw new Error("Chirp is too long");
   }
 
   const cleanedBody = cleanProfanity(params.body);
