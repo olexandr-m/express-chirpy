@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { respondWithJSON } from "./json.js";
 import { BadRequestError } from "./errors.js";
-import { createChirp } from "../db/queries/chirps.js";
+import { createChirp, getChirps } from "../db/queries/chirps.js";
 
 const PROFANE_WORDS = ["kerfuffle", "sharbert", "fornax"];
 
@@ -25,6 +25,11 @@ export async function handlerCreateChirp(req: Request, res: Response): Promise<v
   });
 
   respondWithJSON(res, 201, chirp);
+}
+
+export async function handlerChirps(req: Request, res: Response): Promise<void> {
+  const chirps = await getChirps();
+  respondWithJSON(res, 200, chirps);
 }
 
 function validateChirp(body: string): string {

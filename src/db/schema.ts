@@ -2,6 +2,7 @@ import { pgTable, timestamp, varchar, uuid } from "drizzle-orm/pg-core";
 
 export type NewUser = typeof users.$inferInsert;
 export type NewChirp = typeof chirps.$inferInsert;
+export type Chirp = typeof chirps.$inferSelect;
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
