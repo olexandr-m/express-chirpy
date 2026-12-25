@@ -1,44 +1,9 @@
 import { hash, verify } from "argon2";
-import { Request, Response } from "express";
-import { respondWithJSON } from "./json.js";
-import { BadRequestError, UnauthorizedError } from "./errors.js";
-import { getUserByEmail } from "../db/queries/users.js";
-import { User } from "../db/schema.js";
+import { UnauthorizedError } from "./errors.js";
+import jwt from "jsonwebtoken";
+import type { JwtPayload } from "jsonwebtoken";
 
-export async function handlerLogin(req: Request, res: Response): Promise<void> {
-  type Parameters = {
-    email: string;
-    password: string;
-  };
-
-  const params: Parameters = req.body;
-  if (!params || typeof params.email !== "string" || typeof params.password !== "string") {
-    throw new BadRequestError("Missing required fields");
-  }
-
-  let user: User | undefined;
-  let matching = false;
-
-  try {
-    user = await getUserByEmail(params.email);
-    if (user) {
-      matching = await checkPasswordHash(params.password, user.hashedPassword);
-    }
-  } catch {
-    throw new UnauthorizedError("incorrect email or password");
-  }
-
-  if (!user || !matching) {
-    throw new UnauthorizedError("incorrect email or password");
-  }
-
-  respondWithJSON(res, 200, {
-    id: user.id,
-    createdAt: user.createdAt,
-    updatedAt: user.updatedAt,
-    email: user.email,
-  });
-}
+type Payload = Pick<JwtPayload, "iss" | "sub" | "iat" | "exp">;
 
 export async function hashPassword(password: string): Promise<string> {
   return hash(password);
@@ -46,4 +11,32 @@ export async function hashPassword(password: string): Promise<string> {
 
 export async function checkPasswordHash(password: string, hash: string): Promise<boolean> {
   return verify(hash, password);
+}
+
+export function makeJWT(userID: string, expiresIn: number, secret: string): string {
+  const iat = Math.floor(Date.now() / 1000);
+  const payload: Payload = {
+    iss: "chirpy",
+    sub: userID,
+    iat,
+    exp: iat + expiresIn,
+  };
+
+  return jwt.sign(payload, secret);
+}
+
+export function validateJWT(tokenString: string, secret: string): string {
+  let decoded: string | JwtPayload;
+
+  try {
+    decoded = jwt.verify(tokenString, secret);
+  } catch {
+    throw new UnauthorizedError("Invalid or expired token");
+  }
+
+  if (typeof decoded === "string" || !decoded.sub) {
+    throw new UnauthorizedError("Invalid token payload");
+  }
+
+  return decoded.sub;
 }

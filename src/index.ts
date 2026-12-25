@@ -8,8 +8,7 @@ import { handlerReadiness } from "./api/readiness.js";
 import { handlerMetrics } from "./api/metrics.js";
 import { handlerReset } from "./api/reset.js";
 import { handlerCreateChirp, handlerChirps, handlerChirp } from "./api/chirps.js";
-import { handlerCreateUser } from "./api/users.js";
-import { handlerLogin } from "./api/auth.js";
+import { handlerCreateUser, handlerLogin } from "./api/users.js";
 import { middlewareLogResponse, middlewareMetricsInc, middlewareErrorHandling } from "./api/middleware.js";
 
 const migrationClient = postgres(config.db.url, { max: 1 });
