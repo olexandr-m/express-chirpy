@@ -8,6 +8,13 @@
       "when": 1798111398754,
       "tag": "0000_nasty_angel",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798193020785,
+      "tag": "0001_freezing_gabe_jones",
+      "breakpoints": true
     }
   ]
 }

@@ -1,31 +1,39 @@
 import { Request, Response } from "express";
-import { respondWithError, respondWithJSON } from "./json.js";
+import { respondWithJSON } from "./json.js";
 import { BadRequestError } from "./errors.js";
+import { createChirp } from "../db/queries/chirps.js";
 
 const PROFANE_WORDS = ["kerfuffle", "sharbert", "fornax"];
 
-export async function handlerValidateChirp(req: Request, res: Response): Promise<void> {
+export async function handlerCreateChirp(req: Request, res: Response): Promise<void> {
   type Parameters = {
     body: string;
+    userId: string;
   };
 
   const params: Parameters = req.body;
 
-  if (!params || typeof params.body !== "string") {
-    respondWithError(res, 400, "Something went wrong");
-    return;
+  if (!params || !params.body || !params.userId) {
+    throw new BadRequestError("Missing required fields");
   }
 
+  const cleanedBody = validateChirp(params.body);
+
+  const chirp = await createChirp({
+    body: cleanedBody,
+    userId: params.userId,
+  });
+
+  respondWithJSON(res, 201, chirp);
+}
+
+function validateChirp(body: string): string {
   const maxChirpLength = 140;
-  if (params.body.length > maxChirpLength) {
+  if (body.length > maxChirpLength) {
     throw new BadRequestError(`Chirp is too long. Max length is ${maxChirpLength}`);
   }
 
-  const cleanedBody = cleanProfanity(params.body);
-
-  respondWithJSON(res, 200, {
-    cleanedBody,
-  });
+  return cleanProfanity(body);
 }
 
 function cleanProfanity(text: string): string {
