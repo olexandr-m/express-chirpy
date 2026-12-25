@@ -7,7 +7,7 @@ import { config } from "./config.js";
 import { handlerReadiness } from "./api/readiness.js";
 import { handlerMetrics } from "./api/metrics.js";
 import { handlerReset } from "./api/reset.js";
-import { handlerCreateChirp, handlerChirps } from "./api/chirps.js";
+import { handlerCreateChirp, handlerChirps, handlerChirp } from "./api/chirps.js";
 import { handlerCreateUser } from "./api/users.js";
 import { middlewareLogResponse, middlewareMetricsInc, middlewareErrorHandling } from "./api/middleware.js";
 
@@ -26,6 +26,7 @@ app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerReset);
 app.post("/api/chirps", handlerCreateChirp);
 app.get("/api/chirps", handlerChirps);
+app.get("/api/chirps/:chirpId", handlerChirp);
 app.post("/api/users", handlerCreateUser);
 
 app.use(middlewareErrorHandling);

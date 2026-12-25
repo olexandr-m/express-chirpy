@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { respondWithJSON } from "./json.js";
-import { BadRequestError } from "./errors.js";
-import { createChirp, getChirps } from "../db/queries/chirps.js";
+import { BadRequestError, NotFoundError } from "./errors.js";
+import { createChirp, getChirps, getChirp } from "../db/queries/chirps.js";
 
 const PROFANE_WORDS = ["kerfuffle", "sharbert", "fornax"];
 
@@ -30,6 +30,21 @@ export async function handlerCreateChirp(req: Request, res: Response): Promise<v
 export async function handlerChirps(req: Request, res: Response): Promise<void> {
   const chirps = await getChirps();
   respondWithJSON(res, 200, chirps);
+}
+
+export async function handlerChirp(req: Request, res: Response): Promise<void> {
+  const { chirpId } = req.params;
+
+  if (typeof chirpId !== "string" || !chirpId) {
+    throw new BadRequestError("Missing chirp ID");
+  }
+
+  const chirp = await getChirp(chirpId);
+  if (!chirp) {
+    throw new NotFoundError(`Chirp with ID ${chirpId} not found`);
+  }
+
+  respondWithJSON(res, 200, chirp);
 }
 
 function validateChirp(body: string): string {
