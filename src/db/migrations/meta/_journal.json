@@ -15,6 +15,13 @@
       "when": 1798193020785,
       "tag": "0001_freezing_gabe_jones",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798194895991,
+      "tag": "0002_robust_iron_lad",
+      "breakpoints": true
     }
   ]
 }

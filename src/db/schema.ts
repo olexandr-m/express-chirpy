@@ -1,6 +1,8 @@
 import { pgTable, timestamp, varchar, uuid } from "drizzle-orm/pg-core";
 
 export type NewUser = typeof users.$inferInsert;
+export type User = typeof users.$inferSelect;
+export type UserResponse = Omit<User, "hashedPassword">;
 export type NewChirp = typeof chirps.$inferInsert;
 export type Chirp = typeof chirps.$inferSelect;
 
@@ -12,6 +14,7 @@ export const users = pgTable("users", {
     .defaultNow()
     .$onUpdate(() => new Date()),
   email: varchar("email", { length: 256 }).unique().notNull(),
+  hashedPassword: varchar("hashed_password").default("unset").notNull(),
 });
 
 export const chirps = pgTable("chirps", {
