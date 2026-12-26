@@ -22,6 +22,13 @@
       "when": 1798194895991,
       "tag": "0002_robust_iron_lad",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798286368473,
+      "tag": "0003_white_thunderball",
+      "breakpoints": true
     }
   ]
 }

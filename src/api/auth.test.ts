@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { makeJWT, validateJWT, hashPassword, checkPasswordHash } from "./auth.js";
+import { makeJWT, validateJWT, hashPassword, checkPasswordHash, extractBearerToken } from "./auth.js";
+import { BadRequestError } from "../api/errors.js";
 
 describe("Password Hashing", () => {
   const password1 = "correctPassword123!";
@@ -42,5 +43,34 @@ describe("JWT Creation and Validation", () => {
   it("should reject a JWT signed with the wrong secret", () => {
     const token = makeJWT(userID, 3600, secret);
     expect(() => validateJWT(token, wrongSecret)).toThrow();
+  });
+});
+
+describe("extractBearerToken", () => {
+  it("should extract the token from a valid Bearer header", () => {
+    const token = extractBearerToken("Bearer my-secret-token");
+    expect(token).toBe("my-secret-token");
+  });
+
+  it("should trim extra whitespace around the header and token", () => {
+    const token = extractBearerToken("   Bearer   my-secret-token   ");
+    expect(token).toBe("my-secret-token");
+  });
+
+  it("should throw BadRequestError if header is undefined or empty", () => {
+    expect(() => extractBearerToken(undefined)).toThrow(BadRequestError);
+    expect(() => extractBearerToken("")).toThrow(BadRequestError);
+    expect(() => extractBearerToken("   ")).toThrow(BadRequestError);
+  });
+
+  it("should throw BadRequestError if scheme is not Bearer", () => {
+    expect(() => extractBearerToken("Basic my-secret-token")).toThrow(BadRequestError);
+    expect(() => extractBearerToken("bearer my-secret-token")).toThrow(BadRequestError);
+  });
+
+  it("should throw BadRequestError if token is missing or malformed", () => {
+    expect(() => extractBearerToken("Bearer")).toThrow(BadRequestError);
+    expect(() => extractBearerToken("Bearer   ")).toThrow(BadRequestError);
+    expect(() => extractBearerToken("Bearer token1 token2")).toThrow(BadRequestError);
   });
 });

@@ -1,19 +1,28 @@
 import { Request, Response } from "express";
 import { respondWithJSON } from "./json.js";
-import { BadRequestError, NotFoundError } from "./errors.js";
+import { BadRequestError, NotFoundError, UnauthorizedError } from "./errors.js";
 import { createChirp, getChirps, getChirp } from "../db/queries/chirps.js";
+import { getBearerToken, validateJWT } from "./auth.js";
+import { config } from "../config.js";
 
 const PROFANE_WORDS = ["kerfuffle", "sharbert", "fornax"];
 
 export async function handlerCreateChirp(req: Request, res: Response): Promise<void> {
   type Parameters = {
     body: string;
-    userId: string;
   };
+
+  let userId: string;
+  try {
+    const token = getBearerToken(req);
+    userId = validateJWT(token, config.api.jwtSecret);
+  } catch {
+    throw new UnauthorizedError("Invalid or missing token");
+  }
 
   const params: Parameters = req.body;
 
-  if (!params || !params.body || !params.userId) {
+  if (!params || !params.body) {
     throw new BadRequestError("Missing required fields");
   }
 
@@ -21,7 +30,7 @@ export async function handlerCreateChirp(req: Request, res: Response): Promise<v
 
   const chirp = await createChirp({
     body: cleanedBody,
-    userId: params.userId,
+    userId,
   });
 
   respondWithJSON(res, 201, chirp);

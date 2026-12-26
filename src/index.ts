@@ -10,6 +10,7 @@ import { handlerReset } from "./api/reset.js";
 import { handlerCreateChirp, handlerChirps, handlerChirp } from "./api/chirps.js";
 import { handlerCreateUser, handlerLogin } from "./api/users.js";
 import { middlewareLogResponse, middlewareMetricsInc, middlewareErrorHandling } from "./api/middleware.js";
+import { handlerRefresh, handlerRevoke } from "./api/tokens.js";
 
 const migrationClient = postgres(config.db.url, { max: 1 });
 await migrate(drizzle(migrationClient), config.db.migrationConfig);
@@ -29,6 +30,8 @@ app.get("/api/chirps", handlerChirps);
 app.get("/api/chirps/:chirpId", handlerChirp);
 app.post("/api/users", handlerCreateUser);
 app.post("/api/login", handlerLogin);
+app.post("/api/refresh", handlerRefresh);
+app.post("/api/revoke", handlerRevoke);
 
 app.use(middlewareErrorHandling);
 
