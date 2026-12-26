@@ -8,6 +8,7 @@ export async function createUser(user: NewUser): Promise<UserResponse | undefine
     createdAt: users.createdAt,
     updatedAt: users.updatedAt,
     email: users.email,
+    isChirpyRed: users.isChirpyRed,
   });
   return result;
 }
@@ -23,6 +24,19 @@ export async function updateUser(userId: string, email: string, hashedPassword: 
     .set({
       email,
       hashedPassword,
+      updatedAt: new Date(),
+    })
+    .where(eq(users.id, userId))
+    .returning();
+
+  return result;
+}
+
+export async function upgradeUserToChirpyRed(userId: string) {
+  const [result] = await db
+    .update(users)
+    .set({
+      isChirpyRed: true,
       updatedAt: new Date(),
     })
     .where(eq(users.id, userId))

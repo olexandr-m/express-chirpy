@@ -11,6 +11,7 @@ import { handlerCreateChirp, handlerChirps, handlerChirp, handlerDeleteChirp } f
 import { handlerCreateUser, handlerLogin, handlerUpdateUser } from "./api/users.js";
 import { middlewareLogResponse, middlewareMetricsInc, middlewareErrorHandling } from "./api/middleware.js";
 import { handlerRefresh, handlerRevoke } from "./api/tokens.js";
+import { handlerPolkaWebhook } from "./api/webhooks.js";
 
 const migrationClient = postgres(config.db.url, { max: 1 });
 await migrate(drizzle(migrationClient), config.db.migrationConfig);
@@ -34,6 +35,7 @@ app.post("/api/login", handlerLogin);
 app.post("/api/refresh", handlerRefresh);
 app.post("/api/revoke", handlerRevoke);
 app.put("/api/users", handlerUpdateUser);
+app.post("/api/polka/webhooks", handlerPolkaWebhook);
 
 app.use(middlewareErrorHandling);
 

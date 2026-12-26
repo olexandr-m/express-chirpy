@@ -36,6 +36,7 @@ export async function handlerCreateUser(req: Request, res: Response): Promise<vo
     email: user.email,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
+    isChirpyRed: user.isChirpyRed,
   });
 }
 
@@ -70,6 +71,7 @@ export async function handlerUpdateUser(req: Request, res: Response): Promise<vo
     createdAt: updatedUser.createdAt,
     updatedAt: updatedUser.updatedAt,
     email: updatedUser.email,
+    isChirpyRed: updatedUser.isChirpyRed,
   });
 }
 
@@ -120,6 +122,7 @@ export async function handlerLogin(req: Request, res: Response): Promise<void> {
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
     email: user.email,
+    isChirpyRed: user.isChirpyRed,
     token: accessToken,
     refreshToken: refreshTokenString,
   });
