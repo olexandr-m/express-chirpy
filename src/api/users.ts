@@ -1,8 +1,8 @@
 import { Request, Response } from "express";
 import { respondWithJSON } from "./json.js";
 import { BadRequestError, UnauthorizedError } from "./errors.js";
-import { createUser, getUserByEmail } from "../db/queries/users.js";
-import { hashPassword, makeRefreshToken } from "./auth.js";
+import { createUser, getUserByEmail, updateUser } from "../db/queries/users.js";
+import { hashPassword, makeRefreshToken, getBearerToken, validateJWT } from "./auth.js";
 import { checkPasswordHash, makeJWT } from "./auth.js";
 import { User } from "../db/schema.js";
 import { config } from "../config.js";
@@ -36,6 +36,40 @@ export async function handlerCreateUser(req: Request, res: Response): Promise<vo
     email: user.email,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
+  });
+}
+
+export async function handlerUpdateUser(req: Request, res: Response): Promise<void> {
+  let userId: string;
+  try {
+    const token = getBearerToken(req);
+    userId = validateJWT(token, config.api.jwtSecret);
+  } catch {
+    throw new UnauthorizedError("Invalid or missing token");
+  }
+
+  type Parameters = {
+    email: string;
+    password: string;
+  };
+
+  const params: Parameters = req.body;
+  if (!params || typeof params.email !== "string" || typeof params.password !== "string") {
+    throw new BadRequestError("Missing required fields");
+  }
+
+  const hashedPassword = await hashPassword(params.password);
+  const updatedUser = await updateUser(userId, params.email, hashedPassword);
+
+  if (!updatedUser) {
+    throw new UnauthorizedError("User not found");
+  }
+
+  respondWithJSON(res, 200, {
+    id: updatedUser.id,
+    createdAt: updatedUser.createdAt,
+    updatedAt: updatedUser.updatedAt,
+    email: updatedUser.email,
   });
 }
 
