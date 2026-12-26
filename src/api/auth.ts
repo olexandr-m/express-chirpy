@@ -72,3 +72,28 @@ export function getBearerToken(req: Request): string {
 export function makeRefreshToken(): string {
   return crypto.randomBytes(32).toString("hex");
 }
+
+export function getAPIKey(req: Request): string {
+  const authHeader = req.get("Authorization");
+  if (!authHeader) {
+    throw new Error("Authorization header is missing");
+  }
+
+  return extractAPIKey(authHeader);
+}
+
+function extractAPIKey(header: string): string {
+  const trimmed = header.trim();
+  const prefix = "ApiKey ";
+
+  if (!trimmed.startsWith(prefix)) {
+    throw new Error("Malformed Authorization header");
+  }
+
+  const key = trimmed.slice(prefix.length).trim();
+  if (!key) {
+    throw new Error("API key is missing");
+  }
+
+  return key;
+}

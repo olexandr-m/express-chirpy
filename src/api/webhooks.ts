@@ -1,8 +1,21 @@
 import type { Request, Response } from "express";
 import { upgradeUserToChirpyRed } from "../db/queries/users.js";
-import { BadRequestError, NotFoundError } from "./errors.js";
+import { BadRequestError, NotFoundError, UnauthorizedError } from "./errors.js";
+import { config } from "../config.js";
+import { getAPIKey } from "./auth.js";
 
 export async function handlerPolkaWebhook(req: Request, res: Response): Promise<void> {
+  let apiKey: string;
+  try {
+    apiKey = getAPIKey(req);
+  } catch {
+    throw new UnauthorizedError("Missing or malformed API key");
+  }
+
+  if (apiKey !== config.api.polkaKey) {
+    throw new UnauthorizedError("Invalid API key");
+  }
+
   type Parameters = {
     event: string;
     data: {
